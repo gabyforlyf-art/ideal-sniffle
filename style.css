@@ -1,0 +1,259 @@
+/* Custom animations, light-leak aura, and visual polish */
+:root {
+  --bg-obsidian: #07070b;
+  --bubble-dark: rgba(39, 36, 42, 0.92);
+  --frame-glass: rgba(58, 54, 62, 0.72);
+  --aura-opacity: 0.92;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-obsidian);
+  color: #f8fafc;
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+
+.font-story {
+  font-family: 'Caveat', cursive;
+}
+
+/* Ambient light-leak & prism glow around the vertical story frame */
+.light-leak-top-right {
+  position: absolute;
+  top: -4%;
+  right: -8%;
+  width: 60%;
+  height: 27%;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 45%, rgba(255, 110, 199, 0.48), rgba(255, 214, 102, 0.34) 42%, rgba(94, 234, 212, 0.24) 68%, transparent 80%);
+  filter: blur(26px);
+  pointer-events: none;
+  opacity: var(--aura-opacity);
+  animation: auraDrift 7s ease-in-out infinite alternate;
+  z-index: 1;
+  transition: opacity 0.25s ease;
+}
+
+.light-leak-mid-right {
+  position: absolute;
+  top: 34%;
+  right: -12%;
+  width: 48%;
+  height: 22%;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.4), rgba(244, 114, 182, 0.4), rgba(56, 189, 248, 0.32));
+  filter: blur(22px);
+  pointer-events: none;
+  opacity: var(--aura-opacity);
+  animation: auraPulse 5.5s ease-in-out infinite alternate;
+  z-index: 1;
+  transition: opacity 0.25s ease;
+}
+
+.light-leak-bottom-left {
+  position: absolute;
+  bottom: -3%;
+  left: -10%;
+  width: 64%;
+  height: 25%;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 40% 60%, rgba(250, 204, 21, 0.38), rgba(244, 63, 94, 0.32) 45%, rgba(56, 189, 248, 0.25) 72%, transparent 85%);
+  filter: blur(26px);
+  pointer-events: none;
+  opacity: var(--aura-opacity);
+  animation: auraDrift 8s ease-in-out infinite alternate-reverse;
+  z-index: 1;
+  transition: opacity 0.25s ease;
+}
+
+.light-leak-bottom-right {
+  position: absolute;
+  bottom: 8%;
+  right: -8%;
+  width: 40%;
+  height: 18%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.32), rgba(236, 72, 153, 0.24) 55%, transparent 80%);
+  filter: blur(22px);
+  pointer-events: none;
+  opacity: var(--aura-opacity);
+  z-index: 1;
+  transition: opacity 0.25s ease;
+}
+
+@keyframes auraDrift {
+  0% { transform: translate(0px, 0px) scale(1); }
+  100% { transform: translate(-12px, 10px) scale(1.08); }
+}
+
+@keyframes auraPulse {
+  0% { transform: translateY(0px) scale(0.96); }
+  100% { transform: translateY(-10px) scale(1.06); }
+}
+
+/* Dancing & floating animations */
+@keyframes danceLeft {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateY(-8px) rotate(1.8deg); }
+}
+
+@keyframes danceRight {
+  0%, 100% { transform: translateY(-3px) rotate(1.5deg); }
+  50% { transform: translateY(-10px) rotate(-2deg); }
+}
+
+@keyframes hairWave {
+  0%, 100% { transform: rotate(0deg) scaleX(1); }
+  50% { transform: rotate(3.5deg) scaleX(1.04); }
+}
+
+@keyframes noteFloat {
+  0%, 100% { transform: translateY(0px) rotate(-6deg); opacity: 0.9; }
+  50% { transform: translateY(-9px) rotate(8deg); opacity: 1; }
+}
+
+@keyframes sparkleTwinkle {
+  0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.55; }
+  50% { transform: scale(1.25) rotate(20deg); opacity: 1; }
+}
+
+@keyframes heartFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-5px) scale(1.08); }
+}
+
+@keyframes burstHeartUp {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4) rotate(var(--rot, 0deg));
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -120px))) scale(1.25) rotate(calc(var(--rot, 0deg) + 25deg));
+    opacity: 0;
+  }
+}
+
+.anim-dancer-boy {
+  transform-origin: 185px 345px;
+  animation: danceLeft 1.15s ease-in-out infinite;
+}
+
+.anim-dancer-girl {
+  transform-origin: 285px 345px;
+  animation: danceRight 1.15s ease-in-out infinite;
+}
+
+.anim-hair {
+  transform-origin: 295px 150px;
+  animation: hairWave 1.4s ease-in-out infinite;
+}
+
+.anim-note-1 {
+  animation: noteFloat 2.2s ease-in-out infinite;
+}
+
+.anim-note-2 {
+  animation: noteFloat 2.6s ease-in-out 0.4s infinite;
+}
+
+.anim-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkleTwinkle 1.8s ease-in-out infinite;
+}
+
+.anim-heart-badge {
+  animation: heartFloat 2.4s ease-in-out infinite;
+}
+
+.burst-heart {
+  position: fixed;
+  pointer-events: none;
+  z-index: 60;
+  animation: burstHeartUp 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  filter: drop-shadow(0 4px 10px rgba(244, 63, 94, 0.55));
+}
+
+/* Scribble stroke draw animation */
+.scribble-path {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.65s ease-out;
+}
+
+.scribble-animate {
+  animation: drawScribble 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drawScribble {
+  0% {
+    stroke-dashoffset: 420;
+    opacity: 0.35;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* Chat bubble tail styling */
+.bubble-tail-left {
+  position: relative;
+}
+.bubble-tail-left::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  bottom: 8px;
+  width: 14px;
+  height: 14px;
+  background: var(--bubble-dark);
+  clip-path: polygon(100% 0, 100% 100%, 0 85%);
+}
+
+.bubble-tail-top {
+  position: relative;
+}
+.bubble-tail-top::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  bottom: -8px;
+  width: 14px;
+  height: 12px;
+  background: var(--bubble-dark);
+  clip-path: polygon(0 0, 100% 0, 15% 100%);
+}
+
+.story-interactive-zone {
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Custom subtle range sliders */
+input[type="range"] {
+  accent-color: #ec4899;
+}
+
+/* Custom scrollbar for studio panel */
+.studio-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.studio-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+}
+.studio-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}

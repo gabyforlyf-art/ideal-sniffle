@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Disco Dance Chat Story Studio & Viewer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Custom animations, light-leak aura, and visual polish */
+    :root {
+      --bg-obsidian: #07070b;
+      --bubble-dark: rgba(39, 36, 42, 0.92);
+      --frame-glass: rgba(58, 54, 62, 0.72);
+      --aura-opacity: 0.92;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-obsidian);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-story {
+      font-family: 'Caveat', cursive;
+    }
+
+    /* Ambient light-leak & prism glow around the vertical story frame */
+    .light-leak-top-right {
+      position: absolute;
+      top: -4%;
+      right: -8%;
+      width: 60%;
+      height: 27%;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 45%, rgba(255, 110, 199, 0.48), rgba(255, 214, 102, 0.34) 42%, rgba(94, 234, 212, 0.24) 68%, transparent 80%);
+      filter: blur(26px);
+      pointer-events: none;
+      opacity: var(--aura-opacity);
+      animation: auraDrift 7s ease-in-out infinite alternate;
+      z-index: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    .light-leak-mid-right {
+      position: absolute;
+      top: 34%;
+      right: -12%;
+      width: 48%;
+      height: 22%;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(251, 146, 60, 0.4), rgba(244, 114, 182, 0.4), rgba(56, 189, 248, 0.32));
+      filter: blur(22px);
+      pointer-events: none;
+      opacity: var(--aura-opacity);
+      animation: auraPulse 5.5s ease-in-out infinite alternate;
+      z-index: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    .light-leak-bottom-left {
+      position: absolute;
+      bottom: -3%;
+      left: -10%;
+      width: 64%;
+      height: 25%;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 40% 60%, rgba(250, 204, 21, 0.38), rgba(244, 63, 94, 0.32) 45%, rgba(56, 189, 248, 0.25) 72%, transparent 85%);
+      filter: blur(26px);
+      pointer-events: none;
+      opacity: var(--aura-opacity);
+      animation: auraDrift 8s ease-in-out infinite alternate-reverse;
+      z-index: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    .light-leak-bottom-right {
+      position: absolute;
+      bottom: 8%;
+      right: -8%;
+      width: 40%;
+      height: 18%;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.32), rgba(236, 72, 153, 0.24) 55%, transparent 80%);
+      filter: blur(22px);
+      pointer-events: none;
+      opacity: var(--aura-opacity);
+      z-index: 1;
+      transition: opacity 0.25s ease;
+    }
+
+    @keyframes auraDrift {
+      0% { transform: translate(0px, 0px) scale(1); }
+      100% { transform: translate(-12px, 10px) scale(1.08); }
+    }
+
+    @keyframes auraPulse {
+      0% { transform: translateY(0px) scale(0.96); }
+      100% { transform: translateY(-10px) scale(1.06); }
+    }
+
+    /* Dancing & floating animations */
+    @keyframes danceLeft {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-8px) rotate(1.8deg); }
+    }
+
+    @keyframes danceRight {
+      0%, 100% { transform: translateY(-3px) rotate(1.5deg); }
+      50% { transform: translateY(-10px) rotate(-2deg); }
+    }
+
+    @keyframes hairWave {
+      0%, 100% { transform: rotate(0deg) scaleX(1); }
+      50% { transform: rotate(3.5deg) scaleX(1.04); }
+    }
+
+    @keyframes noteFloat {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); opacity: 0.9; }
+      50% { transform: translateY(-9px) rotate(8deg); opacity: 1; }
+    }
+
+    @keyframes sparkleTwinkle {
+      0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.55; }
+      50% { transform: scale(1.25) rotate(20deg); opacity: 1; }
+    }
+
+    @keyframes heartFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-5px) scale(1.08); }
+    }
+
+    @keyframes burstHeartUp {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4) rotate(var(--rot, 0deg));
+        opacity: 1;
+      }
+      70% {
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -120px))) scale(1.25) rotate(calc(var(--rot, 0deg) + 25deg));
+        opacity: 0;
+      }
+    }
+
+    .anim-dancer-boy {
+      transform-origin: 185px 345px;
+      animation: danceLeft 1.15s ease-in-out infinite;
+    }
+
+    .anim-dancer-girl {
+      transform-origin: 285px 345px;
+      animation: danceRight 1.15s ease-in-out infinite;
+    }
+
+    .anim-hair {
+      transform-origin: 295px 150px;
+      animation: hairWave 1.4s ease-in-out infinite;
+    }
+
+    .anim-note-1 {
+      animation: noteFloat 2.2s ease-in-out infinite;
+    }
+
+    .anim-note-2 {
+      animation: noteFloat 2.6s ease-in-out 0.4s infinite;
+    }
+
+    .anim-sparkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sparkleTwinkle 1.8s ease-in-out infinite;
+    }
+
+    .anim-heart-badge {
+      animation: heartFloat 2.4s ease-in-out infinite;
+    }
+
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: burstHeartUp 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      filter: drop-shadow(0 4px 10px rgba(244, 63, 94, 0.55));
+    }
+
+    /* Scribble stroke draw animation */
+    .scribble-path {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.65s ease-out;
+    }
+
+    .scribble-animate {
+      animation: drawScribble 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes drawScribble {
+      0% {
+        stroke-dashoffset: 420;
+        opacity: 0.35;
+      }
+      100% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+    }
+
+    /* Chat bubble tail styling */
+    .bubble-tail-left {
+      position: relative;
+    }
+    .bubble-tail-left::before {
+      content: "";
+      position: absolute;
+      left: -9px;
+      bottom: 8px;
+      width: 14px;
+      height: 14px;
+      background: var(--bubble-dark);
+      clip-path: polygon(100% 0, 100% 100%, 0 85%);
+    }
+
+    .bubble-tail-top {
+      position: relative;
+    }
+    .bubble-tail-top::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      bottom: -8px;
+      width: 14px;
+      height: 12px;
+      background: var(--bubble-dark);
+      clip-path: polygon(0 0, 100% 0, 15% 100%);
+    }
+
+    .story-interactive-zone {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Custom subtle range sliders */
+    input[type="range"] {
+      accent-color: #ec4899;
+    }
+
+    /* Custom scrollbar for studio panel */
+    .studio-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .studio-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .studio-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-dvh w-full bg-[#07070b] text-slate-100 flex flex-col">
+  <!-- Top Compact Studio Header Bar -->
+  <header class="w-full border-b border-white/10 bg-[#0c0c12]/90 backdrop-blur-md px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 z-30">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-pink-500 via-rose-500 to-amber-400 flex items-center justify-center shadow-md shadow-pink-500/25">
+        <svg viewBox="0 0 24 24" class="w-4 h-4 text-white fill-current">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white leading-tight">
+          Disco Story Studio
+        </h1>
+        <p class="text-[11px] text-white/50 hidden sm:block">
+          Interactive romantic chat &amp; dance scene viewer
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Action Buttons -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button
+        id="btn-autoplay"
+        type="button"
+        class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 border border-white/10 text-white/90 transition flex items-center gap-1.5"
+        title="Auto-advance story chapters"
+      >
+        <span id="autoplay-dot" class="w-2 h-2 rounded-full bg-white/40"></span>
+        <span id="autoplay-label">Auto-Play</span>
+      </button>
+
+      <button
+        id="btn-audio"
+        type="button"
+        class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 border border-white/10 text-white/90 transition flex items-center gap-1.5"
+        title="Toggle Web Audio disco synth & heart chimes"
+      >
+        <span id="audio-icon">🔇</span>
+        <span class="hidden sm:inline" id="audio-label">Sound Off</span>
+      </button>
+
+      <button
+        id="btn-open-export"
+        type="button"
+        class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white shadow-md shadow-pink-500/20 transition flex items-center gap-1.5"
+      >
+        <span>&lt;/&gt;</span>
+        <span>View / Export HTML</span>
+      </button>
+
+      <button
+        id="btn-toggle-studio"
+        type="button"
+        class="lg:hidden px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 border border-white/10 text-white"
+        aria-expanded="true"
+      >
+        Controls
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Left/Center Interactive Story Viewport + Right Studio Dock -->
+  <div class="flex-1 w-full max-w-[1360px] mx-auto flex flex-col lg:flex-row items-center lg:items-stretch justify-center gap-4 lg:gap-8 p-2.5 sm:p-5">
+    <!-- VIEWPORT AREA -->
+    <div class="flex-1 flex flex-col items-center justify-center w-full">
+      <!-- Vertical Mobile-Style Story Card -->
+      <main
+        id="story-stage"
+        class="story-interactive-zone relative w-full max-w-[430px] min-h-[82dvh] sm:min-h-[780px] rounded-[28px] bg-[#08080c] border border-white/15 shadow-[0_25px_90px_rgba(0,0,0,0.92)] overflow-hidden flex flex-col justify-between px-3 sm:px-4 pt-3.5 pb-4"
+        role="button"
+        tabindex="0"
+        aria-label="Interactive romantic party chat story. Press Enter or click to advance story chapter and burst hearts."
+      >
+        <!-- Ambient Rainbow / Prism Light-Leak Layers -->
+        <div class="light-leak-top-right" aria-hidden="true"></div>
+        <div class="light-leak-mid-right" aria-hidden="true"></div>
+        <div class="light-leak-bottom-left" aria-hidden="true"></div>
+        <div class="light-leak-bottom-right" aria-hidden="true"></div>
+
+        <!-- Subtle top story progress bars -->
+        <div class="relative z-20 flex items-center justify-between gap-2 px-1 mb-1">
+          <div class="flex items-center gap-1.5 flex-1">
+            <span id="state-dot-0" class="h-1.5 flex-1 rounded-full bg-pink-400 transition-all duration-300"></span>
+            <span id="state-dot-1" class="h-1.5 flex-1 rounded-full bg-white/20 transition-all duration-300"></span>
+            <span id="state-dot-2" class="h-1.5 flex-1 rounded-full bg-white/20 transition-all duration-300"></span>
+            <span id="state-dot-3" class="h-1.5 flex-1 rounded-full bg-white/20 transition-all duration-300"></span>
+          </div>
+          <span id="story-chapter-label" class="text-[10px] tracking-wider uppercase text-white/60 font-semibold shrink-0">
+            1. Disco Night
+          </span>
+        </div>
+
+        <!-- TOP ROW: Left Kissing Avatar Card + Top Chat Bubble -->
+        <section class="relative z-10 flex items-center gap-2.5 sm:gap-3 mt-0.5">
+          <!-- Top-Left Small Square Kissing Card -->
+          <button
+            type="button"
+            data-scene-jump="1"
+            title="Jump to Sweet Messages"
+            class="shrink-0 w-[68px] h-[68px] sm:w-[76px] sm:h-[76px] rounded-xl bg-[#2a252b] p-1 border border-white/15 shadow-lg overflow-hidden transition-transform duration-200 hover:scale-105 active:scale-95"
+          >
+            <svg viewBox="0 0 100 100" class="w-full h-full rounded-lg bg-[#f3e5dc]" aria-label="Couple kissing avatar">
+              <rect width="100" height="100" fill="#f5e6dd" />
+              <circle cx="50" cy="22" r="5" fill="#fb7185" opacity="0.85" />
+              <path d="M10 100 Q12 66 34 62 L46 68 L48 100 Z" fill="#6b8fb8" />
+              <circle cx="38" cy="44" r="14" fill="#eab08c" />
+              <path d="M24 40 Q25 24 41 25 Q52 26 52 38 Q45 33 34 35 Q27 36 24 40 Z" fill="#5c3a28" />
+              <path d="M52 100 Q54 68 72 64 L88 100 Z" fill="#d98a7c" />
+              <circle cx="62" cy="46" r="13" fill="#f2be9c" />
+              <path d="M68 32 Q84 34 83 56 Q82 72 72 78 Q74 62 71 48 Z" fill="#8b5234" />
+              <circle cx="44" cy="48" r="2.2" fill="#f472b6" opacity="0.55" />
+              <circle cx="56" cy="49" r="2.2" fill="#f472b6" opacity="0.55" />
+              <path d="M49 47 L51 47" stroke="#be123c" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <!-- Top Chat Bubble with Scribble & Pink Heart -->
+          <div class="relative flex-1 rounded-2xl bg-[var(--bubble-dark)] bubble-tail-top border border-white/10 px-4 py-2.5 shadow-xl">
+            <div
+              class="anim-heart-badge absolute -top-3.5 -right-2 w-8 h-8 flex items-center justify-center pointer-events-none"
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 40 40" class="w-8 h-8 drop-shadow-[0_3px_8px_rgba(244,63,94,0.65)]">
+                <defs>
+                  <linearGradient id="heartGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff9ad5" />
+                    <stop offset="50%" stop-color="#ff3b8d" />
+                    <stop offset="100%" stop-color="#d61c6c" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M20 35 C20 35 5 24.5 5 13.5 C5 8.2 9.2 4.5 14 4.5 C17 4.5 19.1 6 20 7.8 C20.9 6 23 4.5 26 4.5 C30.8 4.5 35 8.2 35 13.5 C35 24.5 20 35 20 35 Z"
+                  fill="url(#heartGrad1)"
+                />
+                <ellipse cx="13.5" cy="11.5" rx="3.2" ry="1.8" transform="rotate(-28 13.5 11.5)" fill="#ffffff" opacity="0.7" />
+              </svg>
+            </div>
+
+            <!-- Squiggle Art Layer -->
+            <svg id="scribble-top" viewBox="0 0 280 56" class="w-full h-11 overflow-visible transition-opacity duration-200">
+              <path
+                class="scribble-path"
+                d="M12 18 C22 10, 32 22, 42 14 C50 8, 56 20, 66 15 C84 12, 108 13, 134 12 C158 11, 184 14, 212 12"
+                fill="none"
+                stroke="#f4f4f5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                class="scribble-path"
+                d="M14 31 C24 27, 32 34, 42 29 C56 27, 74 30, 92 29 M118 29 C126 25, 134 32, 144 28 C154 26, 164 31, 176 28"
+                fill="none"
+                stroke="#e4e4e7"
+                stroke-width="2.3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                class="scribble-path"
+                d="M16 44 C26 40, 34 46, 44 42 C58 41, 76 42, 96 42 M112 42 L124 42"
+                fill="none"
+                stroke="#d4d4d8"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <!-- Live Story Text Caption -->
+            <p id="caption-top" class="font-story text-lg sm:text-xl text-pink-100/95 leading-snug mt-0.5 hidden">
+              Come dance with me under the lights...
+            </p>
+          </div>
+        </section>
+
+        <!-- MIDDLE SECTION: Left Secondary Card + Central Square Hero Illustration Card -->
+        <section class="relative z-10 flex items-center gap-2 sm:gap-2.5 my-2">
+          <!-- Left Mid Peek Couple Card -->
+          <button
+            type="button"
+            data-scene-jump="0"
+            title="Jump to Disco Night"
+            class="shrink-0 w-11 h-20 sm:w-12 sm:h-24 -ml-3 sm:-ml-4 rounded-r-xl bg-[#262228] p-1 border border-white/15 shadow-lg overflow-hidden transition-transform duration-200 hover:translate-x-0.5"
+          >
+            <svg viewBox="0 0 70 120" class="w-full h-full rounded-lg bg-[#ebd9ce]" aria-label="Couple close-up card">
+              <rect width="70" height="120" fill="#ebd9ce" />
+              <circle cx="20" cy="54" r="13" fill="#f3c1a2" />
+              <path d="M8 44 Q14 30 30 34 Q35 50 32 72 L24 72 Q26 52 18 46 Z" fill="#8e5436" />
+              <circle cx="48" cy="48" r="14" fill="#e8ad88" />
+              <path d="M36 36 Q48 22 62 34 L62 46 Q50 38 36 42 Z" fill="#5a3826" />
+              <path d="M6 120 Q10 82 28 78 L58 78 Q66 88 66 120 Z" fill="#5c7fa6" />
+            </svg>
+          </button>
+
+          <!-- CENTRAL SQUARE HERO ILLUSTRATION CARD -->
+          <div
+            id="disco-card"
+            class="relative flex-1 aspect-square rounded-2xl bg-[#3c383f] p-2 sm:p-2.5 border border-white/20 shadow-[0_18px_45px_rgba(0,0,0,0.75)] overflow-hidden"
+          >
+            <!-- Real-time Disco Ball & Party Light Beams Canvas -->
+            <canvas
+              id="disco-canvas"
+              class="w-full h-full rounded-xl block bg-[#050508]"
+              aria-label="Animated disco ball and party light beams"
+            ></canvas>
+
+            <!-- SCENE 0 & 1 OVERLAY: Joyful Couple Dancing Together -->
+            <svg
+              id="hero-scene-dance"
+              viewBox="0 0 420 420"
+              class="pointer-events-none absolute inset-2 sm:inset-2.5 w-[calc(100%-1rem)] sm:w-[calc(100%-1.25rem)] h-[calc(100%-1rem)] sm:h-[calc(100%-1.25rem)] transition-opacity duration-300"
+              aria-label="Joyful man and woman dancing together"
+            >
+              <defs>
+                <linearGradient id="shirtBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6b9ed4" />
+                  <stop offset="100%" stop-color="#446d9c" />
+                </linearGradient>
+                <linearGradient id="pantsDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#4b5262" />
+                  <stop offset="100%" stop-color="#282c36" />
+                </linearGradient>
+                <linearGradient id="skinWarm" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f5be9b" />
+                  <stop offset="100%" stop-color="#dd9974" />
+                </linearGradient>
+                <linearGradient id="hairBrown" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#9e623c" />
+                  <stop offset="55%" stop-color="#6d3e22" />
+                  <stop offset="100%" stop-color="#472512" />
+                </linearGradient>
+                <linearGradient id="dressPattern" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#e15b64" />
+                  <stop offset="35%" stop-color="#f8b26a" />
+                  <stop offset="70%" stop-color="#2ec4b6" />
+                  <stop offset="100%" stop-color="#845ec2" />
+                </linearGradient>
+              </defs>
+
+              <!-- Motion arc lines around dancers -->
+              <g stroke="#f8fafc" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.82">
+                <path d="M84 126 Q70 175 84 225" />
+                <path d="M71 142 Q60 178 72 212" />
+                <path d="M74 328 Q64 358 76 384" />
+                <path d="M62 338 Q54 360 64 378" />
+                <path d="M322 108 Q342 122 346 142" />
+                <path d="M332 102 Q354 118 358 140" />
+              </g>
+
+              <!-- Sweat droplets -->
+              <g fill="#7dd3fc" opacity="0.9">
+                <path d="M134 134 C128 142, 128 148, 134 148 C140 148, 140 142, 134 134 Z" />
+                <path d="M248 136 C243 143, 243 148, 248 148 C253 148, 253 143, 248 136 Z" />
+                <path d="M254 196 C250 202, 250 206, 254 206 C258 206, 258 202, 254 196 Z" />
+              </g>
+
+              <!-- Musical Notes -->
+              <g class="anim-note-1" fill="#f8fafc" stroke="#09090b" stroke-width="1.2">
+                <path d="M352 122 L352 152 A7 5.5 0 1 1 344 147 L344 125 L364 120 L364 128 Z" />
+              </g>
+              <g class="anim-note-2" fill="#f8fafc" stroke="#09090b" stroke-width="1.2">
+                <path d="M92 204 L92 228 A6.5 5 0 1 1 85.5 223 L85.5 198 L107 192 L107 222 A6.5 5 0 1 1 100.5 217 L100.5 201 Z" />
+                <path d="M342 248 L342 272 A6.5 5 0 1 1 335.5 267 L335.5 242 L357 236 L357 266 A6.5 5 0 1 1 350.5 261 L350.5 245 Z" />
+              </g>
+
+              <!-- Sparkle stars near disco ball -->
+              <g class="anim-sparkle" fill="#fffbeb">
+                <path d="M162 104 L165 112 L173 115 L165 118 L162 126 L159 118 L151 115 L159 112 Z" />
+              </g>
+              <g class="anim-sparkle" style="animation-delay: 0.6s" fill="#fef08a">
+                <path d="M262 114 L264 119 L269 121 L264 123 L262 128 L260 123 L255 121 L260 119 Z" />
+              </g>
+
+              <!-- DANCER 1: JOYFUL MAN (Left) -->
+              <g class="anim-dancer-boy" stroke="#18181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M142 214 L112 152 L100 96 L122 92 L134 146 L160 194 Z" fill="url(#shirtBlue)" />
+                <path d="M97 96 C92 84, 98 72, 110 72 C121 72, 128 80, 127 92 L101 98 Z" fill="url(#skinWarm)" />
+                <path d="M104 78 L119 76 M105 84 L120 82 M106 90 L121 88" stroke="#18181b" stroke-width="2" />
+
+                <path
+                  d="M132 192 C145 182, 188 180, 206 196 L236 266 L196 286 L176 244 L164 316 L124 312 Z"
+                  fill="url(#shirtBlue)"
+                />
+                <path d="M164 185 L178 208 L194 186" fill="url(#skinWarm)" />
+                <path d="M188 222 L208 226 L204 246 L184 242 Z" fill="url(#shirtBlue)" />
+                <path d="M146 216 L162 232 M152 252 L166 262" fill="none" stroke="#18181b" stroke-width="2" />
+
+                <path d="M196 248 L156 264 L162 280 L206 268 Z" fill="url(#shirtBlue)" />
+                <path
+                  d="M158 263 C144 256, 134 260, 132 266 C130 271, 142 271, 152 270
+                     C138 273, 130 278, 133 283 C136 287, 148 282, 156 277
+                     C145 285, 140 292, 144 295 C148 298, 157 288, 163 280 Z"
+                  fill="url(#skinWarm)"
+                />
+
+                <path
+                  d="M124 310 L178 312 L222 362 L192 384 L158 342 L134 420 L92 420 Z"
+                  fill="url(#pantsDark)"
+                />
+                <path d="M152 312 L144 356" fill="none" stroke="#18181b" stroke-width="2.2" />
+
+                <g transform="translate(184, 152) rotate(-6)">
+                  <ellipse cx="-24" cy="4" rx="5.5" ry="8" fill="url(#skinWarm)" />
+                  <path
+                    d="M-22 -16 C-22 -34, 18 -34, 20 -12 C22 4, 18 22, 2 26 C-12 28, -22 14, -22 -16 Z"
+                    fill="url(#skinWarm)"
+                  />
+                  <path d="M-16 8 C-14 20, -4 25, 4 24 C12 22, 16 14, 17 8" fill="none" stroke="#9a6b52" stroke-width="4" opacity="0.35" />
+                  <path d="M-9 -8 Q-2 -13 5 -9" fill="none" stroke="#472512" stroke-width="3" />
+                  <path d="M10 -10 Q16 -14 21 -10" fill="none" stroke="#472512" stroke-width="3" />
+                  <path d="M-8 -1 Q-2 -6 4 -1" fill="none" stroke="#18181b" stroke-width="2.6" />
+                  <path d="M10 -2 Q15 -7 20 -2" fill="none" stroke="#18181b" stroke-width="2.6" />
+                  <path d="M6 -2 L10 7 L3 9" fill="none" stroke="#18181b" stroke-width="2.2" />
+                  <path d="M-5 12 Q8 10 17 13 C16 23, 4 25, -5 12 Z" fill="#6b1d2f" />
+                  <path d="M-3 13 Q7 12 15 14 L14 17 Q6 16 -2 16 Z" fill="#ffffff" stroke="none" />
+                  <path d="M1 21 Q8 18 13 21 Q8 24 1 21 Z" fill="#fb7185" stroke="none" />
+                  <path
+                    d="M-25 -12 C-28 -34, -8 -48, 12 -44 C24 -42, 32 -32, 30 -20
+                       C35 -24, 38 -18, 33 -10 C25 -18, 14 -24, 2 -24 C-10 -24, -18 -18, -22 -10 Z"
+                    fill="url(#hairBrown)"
+                  />
+                </g>
+              </g>
+
+              <!-- DANCER 2: JOYFUL WOMAN (Right) -->
+              <g class="anim-dancer-girl" stroke="#18181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <g class="anim-hair">
+                  <path
+                    d="M254 156 C230 168, 218 196, 224 224 C216 244, 226 268, 242 276
+                       C252 264, 254 244, 260 226 Z"
+                    fill="url(#hairBrown)"
+                  />
+                  <path
+                    d="M294 146 C326 148, 358 164, 374 188 C362 192, 348 188, 338 184
+                       C356 202, 366 222, 366 242 C350 236, 336 222, 326 208
+                       C336 228, 338 248, 330 264 C316 254, 306 236, 298 216 Z"
+                    fill="url(#hairBrown)"
+                  />
+                </g>
+
+                <path d="M276 224 L288 168 L286 124 L302 126 L304 172 L294 232 Z" fill="url(#skinWarm)" />
+                <path
+                  d="M286 125 L278 104 L284 102 L292 121 L292 98 L299 98 L299 121 L306 103 L312 106 L304 125 L314 115 L318 120 L304 132 Z"
+                  fill="url(#skinWarm)"
+                />
+
+                <path d="M252 232 L288 264 L322 258 L325 270 L286 278 L244 248 Z" fill="url(#skinWarm)" />
+                <path d="M322 258 L338 254 L339 260 L324 266 Z" fill="url(#skinWarm)" />
+
+                <path
+                  d="M256 222 C268 218, 292 220, 302 226 L308 276 L346 356 C322 372, 292 380, 264 378
+                     C256 354, 250 326, 248 298 Z"
+                  fill="url(#dressPattern)"
+                />
+                <path d="M266 244 Q284 252 298 242" fill="none" stroke="#fef08a" stroke-width="3" />
+                <path d="M262 304 Q292 316 322 302" fill="none" stroke="#2dd4bf" stroke-width="4" />
+                <path d="M274 342 Q304 352 334 336" fill="none" stroke="#f472b6" stroke-width="4" />
+
+                <path d="M268 376 L262 420 L282 420 L288 378 Z" fill="url(#skinWarm)" />
+                <path d="M302 376 L314 420 L334 420 L322 374 Z" fill="url(#skinWarm)" />
+
+                <g transform="translate(274, 178) rotate(8)">
+                  <ellipse cx="-18" cy="4" rx="4.5" ry="7" fill="url(#skinWarm)" />
+                  <circle cx="-18" cy="12" r="4" fill="none" stroke="#facc15" stroke-width="1.8" />
+                  <path
+                    d="M-18 -14 C-18 -30, 18 -30, 20 -10 C22 6, 16 22, 2 24 C-10 26, -18 12, -18 -14 Z"
+                    fill="url(#skinWarm)"
+                  />
+                  <ellipse cx="11" cy="7" rx="4.5" ry="2.6" fill="#fb7185" stroke="none" opacity="0.55" />
+                  <path d="M-8 -8 Q-2 -12 4 -8" fill="none" stroke="#472512" stroke-width="2.5" />
+                  <path d="M8 -9 Q14 -13 19 -9" fill="none" stroke="#472512" stroke-width="2.5" />
+                  <path d="M-7 -1 Q-2 -6 3 -1" fill="none" stroke="#18181b" stroke-width="2.5" />
+                  <path d="M8 -2 Q13 -7 18 -2" fill="none" stroke="#18181b" stroke-width="2.5" />
+                  <path d="M4 -1 L7 6 L2 8" fill="none" stroke="#18181b" stroke-width="2" />
+                  <path d="M-4 11 Q6 10 15 12 C14 21, 3 23, -4 11 Z" fill="#7f1d1d" />
+                  <path d="M-2 12 Q6 11 13 13 L12 15 Q5 15 -2 15 Z" fill="#ffffff" stroke="none" />
+                  <path d="M1 19 Q6 17 11 19 Q6 21 1 19 Z" fill="#fb7185" stroke="none" />
+                  <path
+                    d="M-20 -10 C-22 -28, -4 -40, 14 -36 C24 -34, 30 -24, 26 -14
+                       C18 -20, 6 -22, -6 -18 C-12 -16, -16 -12, -20 -10 Z"
+                    fill="url(#hairBrown)"
+                  />
+                </g>
+              </g>
+            </svg>
+
+            <!-- SCENE 2 OVERLAY: Romantic Proposal Under the Lights -->
+            <svg
+              id="hero-scene-proposal"
+              viewBox="0 0 420 420"
+              class="pointer-events-none absolute inset-2 sm:inset-2.5 w-[calc(100%-1rem)] sm:w-[calc(100%-1.25rem)] h-[calc(100%-1rem)] sm:h-[calc(100%-1.25rem)] opacity-0 transition-opacity duration-300"
+              aria-label="Romantic proposal illustration"
+            >
+              <!-- Glowing Heart Aura between them -->
+              <g class="anim-heart-badge">
+                <path
+                  d="M210 175 C210 175 186 158 186 142 C186 133 193 127 201 127 C205.5 127 208.5 129.5 210 132.5 C211.5 129.5 214.5 127 219 127 C227 127 234 133 234 142 C234 158 210 175 210 175 Z"
+                  fill="#fb7185"
+                />
+              </g>
+              <!-- Standing Woman (Left) -->
+              <g stroke="#18181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M118 190 Q104 235 112 280 L166 280 Q174 235 158 190 Z" fill="url(#hairBrown)" />
+                <circle cx="138" cy="176" r="22" fill="url(#skinWarm)" />
+                <path d="M116 172 Q128 148 156 158 Q164 172 158 184 Q142 168 116 172 Z" fill="url(#hairBrown)" />
+                <path d="M130 174 Q135 170 140 174 M146 174 Q151 170 156 174" fill="none" />
+                <path d="M136 184 Q144 190 151 184" fill="none" />
+                <!-- Dress -->
+                <path d="M118 202 L158 202 L174 332 L104 332 Z" fill="url(#dressPattern)" />
+                <!-- Hands clasped near heart in happy surprise -->
+                <path d="M154 214 L182 224 L176 236 L146 226 Z" fill="url(#skinWarm)" />
+                <!-- Legs -->
+                <path d="M124 332 L120 415 L136 415 L140 332 Z" fill="url(#skinWarm)" />
+                <path d="M146 332 L150 415 L166 415 L160 332 Z" fill="url(#skinWarm)" />
+              </g>
+              <!-- Kneeling Man (Right) -->
+              <g stroke="#18181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="278" cy="212" r="23" fill="url(#skinWarm)" />
+                <path d="M256 202 Q268 180 298 192 Q306 204 300 216 Q284 202 256 202 Z" fill="url(#hairBrown)" />
+                <path d="M264 210 Q269 206 274 210 M280 210 Q285 206 290 210" fill="none" />
+                <path d="M266 220 Q274 228 284 220" fill="none" />
+                <!-- Blue shirt torso -->
+                <path d="M256 238 L300 242 L292 316 L248 312 Z" fill="url(#shirtBlue)" />
+                <!-- Extended arm holding ring box -->
+                <path d="M256 254 L208 248 L208 262 L254 270 Z" fill="url(#shirtBlue)" />
+                <rect x="190" y="236" width="22" height="18" rx="4" fill="#881337" />
+                <circle cx="201" cy="231" r="6" fill="#fef08a" />
+                <!-- Kneeling trousers -->
+                <path d="M248 312 L214 352 L252 388 L314 388 L294 316 Z" fill="url(#pantsDark)" />
+              </g>
+            </svg>
+
+            <!-- SCENE 3 OVERLAY: Warm Embrace Forever Together -->
+            <svg
+              id="hero-scene-hug"
+              viewBox="0 0 420 420"
+              class="pointer-events-none absolute inset-2 sm:inset-2.5 w-[calc(100%-1rem)] sm:w-[calc(100%-1.25rem)] h-[calc(100%-1rem)] sm:h-[calc(100%-1.25rem)] opacity-0 transition-opacity duration-300"
+              aria-label="Warm embrace illustration"
+            >
+              <!-- Floating hearts around embracing couple -->
+              <g class="anim-heart-badge">
+                <path d="M135 140 C135 140 120 129 120 119 C120 113 125 109 130 109 C133 109 134.5 111 135 113 C135.5 111 137 109 140 109 C145 109 150 113 150 119 C150 129 135 140 135 140 Z" fill="#f472b6" />
+                <path d="M295 148 C295 148 282 138 282 129 C282 124 286 120 291 120 C293.5 120 294.6 121.5 295 123 C295.4 121.5 296.5 120 299 120 C304 120 308 124 308 129 C308 138 295 148 295 148 Z" fill="#fb7185" />
+              </g>
+              <g stroke="#18181b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Man embracing from right -->
+                <circle cx="242" cy="178" r="28" fill="url(#skinWarm)" />
+                <path d="M214 168 Q226 140 264 150 Q276 164 270 184 Q252 164 214 168 Z" fill="url(#hairBrown)" />
+                <path d="M224 176 Q230 171 236 176 M244 176 Q250 171 256 176" fill="none" />
+                <path d="M230 188 Q240 196 250 188" fill="none" />
+                <path d="M204 214 L282 218 L296 418 L194 418 Z" fill="url(#shirtBlue)" />
+                <!-- Woman leaning into hug on left -->
+                <path d="M142 192 Q122 246 134 302 L208 302 Q216 246 196 192 Z" fill="url(#hairBrown)" />
+                <circle cx="176" cy="202" r="26" fill="url(#skinWarm)" />
+                <path d="M150 196 Q168 168 202 182 Q208 198 198 210 Q178 190 150 196 Z" fill="url(#hairBrown)" />
+                <path d="M164 200 Q170 195 176 200 M182 200 Q188 195 194 200" fill="none" />
+                <path d="M170 212 Q180 220 190 212" fill="none" />
+                <path d="M138 234 L214 234 L224 418 L128 418 Z" fill="url(#dressPattern)" />
+                <!-- Wrapped arms -->
+                <path d="M156 268 Q214 252 264 272 L256 294 Q210 276 160 288 Z" fill="url(#shirtBlue)" />
+                <path d="M254 272 Q274 274 270 290 Q258 296 248 288 Z" fill="url(#skinWarm)" />
+              </g>
+            </svg>
+
+            <!-- Couple Name Tag Pill inside top-left of Hero Frame -->
+            <div class="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/90 flex items-center gap-1.5 pointer-events-none">
+              <span class="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse"></span>
+              <span id="hero-couple-badge">Leo &amp; Maya</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- BOTTOM SECTION: First Lower Chat Bubble + Right Proposal Card -->
+        <section class="relative z-10 flex items-center gap-2.5 sm:gap-3 mt-1">
+          <!-- Tiny circular avatar + Bubble 2 -->
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <button
+              type="button"
+              data-scene-jump="1"
+              title="Jump to Sweet Messages"
+              class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#3a3338] border border-white/15 overflow-hidden shadow-md transition-transform hover:scale-105"
+            >
+              <svg viewBox="0 0 60 60" class="w-full h-full">
+                <rect width="60" height="60" fill="#f3e2d8" />
+                <circle cx="23" cy="28" r="9" fill="#eab08c" />
+                <circle cx="38" cy="30" r="8.5" fill="#f2be9c" />
+                <path d="M8 60 Q14 40 30 40 Q46 40 52 60 Z" fill="#6b8fb8" />
+              </svg>
+            </button>
+
+            <div class="relative flex-1 rounded-2xl bg-[var(--bubble-dark)] bubble-tail-left border border-white/10 px-3.5 py-2.5 shadow-xl">
+              <div class="anim-heart-badge absolute -top-3.5 right-3 w-8 h-8 flex items-center justify-center pointer-events-none" aria-hidden="true">
+                <svg viewBox="0 0 40 40" class="w-8 h-8 drop-shadow-[0_3px_8px_rgba(244,63,94,0.65)]">
+                  <path
+                    d="M20 35 C20 35 5 24.5 5 13.5 C5 8.2 9.2 4.5 14 4.5 C17 4.5 19.1 6 20 7.8 C20.9 6 23 4.5 26 4.5 C30.8 4.5 35 8.2 35 13.5 C35 24.5 20 35 20 35 Z"
+                    fill="url(#heartGrad1)"
+                  />
+                  <ellipse cx="13.5" cy="11.5" rx="3.2" ry="1.8" transform="rotate(-28 13.5 11.5)" fill="#ffffff" opacity="0.7" />
+                </svg>
+              </div>
+
+              <!-- Squiggle Art Layer -->
+              <div id="scribble-mid-wrap" class="flex items-center gap-1.5">
+                <svg id="scribble-mid" viewBox="0 0 210 44" class="w-full h-9 overflow-visible">
+                  <path
+                    class="scribble-path"
+                    d="M8 14 C16 10, 22 18, 30 13 M44 14 C54 11, 64 16, 76 13 M92 14 C102 10, 112 16, 126 13 C142 12, 162 14, 184 12"
+                    fill="none"
+                    stroke="#f4f4f5"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    class="scribble-path"
+                    d="M12 31 C20 26, 28 34, 38 29 C46 27, 54 32, 64 29 M78 31 L92 31"
+                    fill="none"
+                    stroke="#e4e4e7"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <svg viewBox="0 0 28 28" class="w-5 h-5 shrink-0" aria-hidden="true">
+                  <path
+                    d="M14 25 C14 25 3.5 17.5 3.5 9.8 C3.5 6.2 6.4 3.5 9.8 3.5 C12 3.5 13.4 4.6 14 6 C14.6 4.6 16 3.5 18.2 3.5 C21.6 3.5 24.5 6.2 24.5 9.8 C24.5 17.5 14 25 14 25 Z"
+                    fill="url(#heartGrad1)"
+                  />
+                </svg>
+              </div>
+
+              <!-- Live Story Text Caption -->
+              <div id="caption-mid-wrap" class="hidden items-center justify-between gap-2 mt-0.5">
+                <span id="caption-mid" class="font-story text-lg sm:text-xl text-rose-100/95 leading-snug">
+                  The music never stops...
+                </span>
+                <svg viewBox="0 0 28 28" class="w-5 h-5 shrink-0" aria-hidden="true">
+                  <path
+                    d="M14 25 C14 25 3.5 17.5 3.5 9.8 C3.5 6.2 6.4 3.5 9.8 3.5 C12 3.5 13.4 4.6 14 6 C14.6 4.6 16 3.5 18.2 3.5 C21.6 3.5 24.5 6.2 24.5 9.8 C24.5 17.5 14 25 14 25 Z"
+                    fill="url(#heartGrad1)"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Square Proposal Card -->
+          <button
+            type="button"
+            data-scene-jump="2"
+            title="Jump to The Proposal"
+            class="shrink-0 w-[86px] h-[86px] sm:w-[96px] sm:h-[96px] rounded-xl bg-[#3d3434] p-1.5 border border-white/15 shadow-xl overflow-hidden transition-transform duration-200 hover:scale-105 active:scale-95"
+          >
+            <svg viewBox="0 0 110 110" class="w-full h-full rounded-lg bg-[#f2ded4]" aria-label="Proposal scene card">
+              <rect width="110" height="110" fill="#f2ded4" />
+              <path d="M62 24 C62 24 57 20.5 57 17 C57 15.2 58.4 14 60 14 C61 14 61.7 14.5 62 15.2 C62.3 14.5 63 14 64 14 C65.6 14 67 15.2 67 17 C67 20.5 62 24 62 24 Z" fill="#f43f5e" />
+              <circle cx="34" cy="34" r="8" fill="#f2be9c" />
+              <path d="M27 32 Q34 22 42 32 Q44 48 40 58 L28 56 Z" fill="#8b5234" />
+              <path d="M26 44 L42 44 L46 78 L22 78 Z" fill="#c25964" />
+              <line x1="30" y1="78" x2="29" y2="96" stroke="#eab08c" stroke-width="3.5" stroke-linecap="round" />
+              <line x1="38" y1="78" x2="39" y2="96" stroke="#eab08c" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="74" cy="44" r="8" fill="#eab08c" />
+              <path d="M67 41 Q74 33 82 40 L82 46 Q74 42 67 44 Z" fill="#5c3a28" />
+              <path d="M66 53 L82 55 L78 76 L62 74 Z" fill="#6b8fb8" />
+              <path d="M64 74 L54 84 L68 94 L86 94 L82 74 Z" fill="#3f4654" />
+              <rect x="52" y="54" width="8" height="7" rx="1.5" fill="#7c2d12" />
+              <circle cx="56" cy="52" r="2.2" fill="#fde047" />
+            </svg>
+          </button>
+        </section>
+
+        <!-- LOWER SECTION: Second Lower Chat Bubble + Right Circular Hugging Avatar -->
+        <section class="relative z-10 flex items-center gap-2.5 sm:gap-3 mt-2.5">
+          <!-- Tiny circular avatar + Bubble 3 -->
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <button
+              type="button"
+              data-scene-jump="0"
+              title="Jump to Disco Night"
+              class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#181822] border border-white/15 overflow-hidden shadow-md transition-transform hover:scale-105"
+            >
+              <svg viewBox="0 0 60 60" class="w-full h-full">
+                <rect width="60" height="60" fill="#12121a" />
+                <circle cx="30" cy="14" r="8" fill="#f0abfc" opacity="0.8" />
+                <circle cx="22" cy="36" r="7" fill="#eab08c" />
+                <circle cx="38" cy="36" r="7" fill="#f2be9c" />
+                <path d="M12 60 Q22 44 30 46 Q38 44 48 60 Z" fill="#6b9ed4" />
+              </svg>
+            </button>
+
+            <div class="relative flex-1 rounded-2xl bg-[var(--bubble-dark)] bubble-tail-left border border-white/10 px-3.5 py-2.5 shadow-xl">
+              <div class="anim-heart-badge absolute -top-3.5 right-3 w-8 h-8 flex items-center justify-center pointer-events-none" aria-hidden="true">
+                <svg viewBox="0 0 40 40" class="w-8 h-8 drop-shadow-[0_3px_8px_rgba(244,63,94,0.65)]">
+                  <path
+                    d="M20 35 C20 35 5 24.5 5 13.5 C5 8.2 9.2 4.5 14 4.5 C17 4.5 19.1 6 20 7.8 C20.9 6 23 4.5 26 4.5 C30.8 4.5 35 8.2 35 13.5 C35 24.5 20 35 20 35 Z"
+                    fill="url(#heartGrad1)"
+                  />
+                  <ellipse cx="13.5" cy="11.5" rx="3.2" ry="1.8" transform="rotate(-28 13.5 11.5)" fill="#ffffff" opacity="0.7" />
+                </svg>
+              </div>
+
+              <!-- Squiggle Art Layer -->
+              <div id="scribble-low-wrap" class="flex items-end gap-1.5">
+                <svg id="scribble-low" viewBox="0 0 210 56" class="w-full h-11 overflow-visible">
+                  <path
+                    class="scribble-path"
+                    d="M10 13 L20 13 M10 13 L10 22 M34 15 C44 11, 54 17, 66 13"
+                    fill="none"
+                    stroke="#f4f4f5"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    class="scribble-path"
+                    d="M12 28 C48 27, 98 28, 156 27 M172 27 L174 27"
+                    fill="none"
+                    stroke="#e4e4e7"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    class="scribble-path"
+                    d="M12 42 C20 38, 28 45, 38 40 C48 38, 58 44, 70 40 M88 43 C98 40, 108 45, 120 42"
+                    fill="none"
+                    stroke="#d4d4d8"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <svg viewBox="0 0 28 28" class="w-5 h-5 shrink-0 mb-1" aria-hidden="true">
+                  <path
+                    d="M14 25 C14 25 3.5 17.5 3.5 9.8 C3.5 6.2 6.4 3.5 9.8 3.5 C12 3.5 13.4 4.6 14 6 C14.6 4.6 16 3.5 18.2 3.5 C21.6 3.5 24.5 6.2 24.5 9.8 C24.5 17.5 14 25 14 25 Z"
+                    fill="url(#heartGrad1)"
+                  />
+                </svg>
+              </div>
+
+              <!-- Live Story Text Caption -->
+              <div id="caption-low-wrap" class="hidden items-center justify-between gap-2 mt-0.5">
+                <span id="caption-low" class="font-story text-lg sm:text-xl text-purple-100/95 leading-snug">
+                  Every beat feels like forever...
+                </span>
+                <svg viewBox="0 0 28 28" class="w-5 h-5 shrink-0" aria-hidden="true">
+                  <path
+                    d="M14 25 C14 25 3.5 17.5 3.5 9.8 C3.5 6.2 6.4 3.5 9.8 3.5 C12 3.5 13.4 4.6 14 6 C14.6 4.6 16 3.5 18.2 3.5 C21.6 3.5 24.5 6.2 24.5 9.8 C24.5 17.5 14 25 14 25 Z"
+                    fill="url(#heartGrad1)"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Square Card with Circular Hugging Avatar -->
+          <button
+            type="button"
+            data-scene-jump="3"
+            title="Jump to Warm Embrace"
+            class="shrink-0 w-[86px] h-[86px] sm:w-[96px] sm:h-[96px] rounded-xl bg-[#27242a] p-2 border border-white/15 shadow-xl flex items-center justify-center overflow-hidden transition-transform duration-200 hover:scale-105 active:scale-95"
+          >
+            <svg viewBox="0 0 110 110" class="w-full h-full rounded-full bg-[#e6d5cb] border border-white/20" aria-label="Couple hugging circular card">
+              <rect width="110" height="110" fill="#e6d5cb" />
+              <circle cx="64" cy="40" r="14" fill="#eab08c" />
+              <path d="M50 34 Q54 20 72 22 Q82 26 80 42 L74 40 Q72 30 58 32 Z" fill="#5c3a28" />
+              <path d="M44 110 Q48 64 72 60 L92 64 L96 110 Z" fill="#6b8fb8" />
+              <circle cx="44" cy="52" r="13" fill="#f2be9c" />
+              <path d="M30 44 Q32 28 50 30 Q56 44 50 68 L36 66 Z" fill="#8b5234" />
+              <path d="M22 110 Q24 72 44 68 L66 72 L70 110 Z" fill="#e07a5f" />
+              <path d="M36 74 Q60 66 76 76 L72 88 Q56 80 38 84 Z" fill="#6b8fb8" />
+              <path d="M72 76 Q82 76 80 84 Q74 88 70 84 Z" fill="#eab08c" />
+            </svg>
+          </button>
+        </section>
+
+        <!-- BOTTOM PROMPT: "Press Enter to continue..." -->
+        <footer class="relative z-20 pt-2.5 pb-0.5 text-center">
+          <p
+            id="enter-prompt"
+            class="font-story text-2xl sm:text-[28px] tracking-wide text-white/95 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] select-none"
+          >
+            Press <span class="underline decoration-white/80 decoration-2 underline-offset-4">Enter</span> to continue...
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- INTERACTIVE STUDIO & CUSTOMIZATION PANEL -->
+    <aside
+      id="studio-panel"
+      class="studio-scroll w-full lg:w-[400px] xl:w-[430px] rounded-2xl bg-[#111118]/95 border border-white/10 p-4 sm:p-5 flex flex-col gap-4 shadow-2xl lg:max-h-[calc(100dvh-5.5rem)] lg:overflow-y-auto"
+    >
+      <!-- 1. Chapter / Scene Switcher -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-white/60">Story Chapters</span>
+          <span class="text-[11px] text-pink-400 font-medium">Enter / Arrows</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            data-chapter-btn="0"
+            class="chapter-btn px-3 py-2 rounded-xl text-left text-xs font-medium border transition bg-pink-500/20 border-pink-400/60 text-white"
+          >
+            1. Disco Night
+          </button>
+          <button
+            type="button"
+            data-chapter-btn="1"
+            class="chapter-btn px-3 py-2 rounded-xl text-left text-xs font-medium border transition bg-white/5 border-white/10 text-white/75 hover:bg-white/10"
+          >
+            2. Sweet Messages
+          </button>
+          <button
+            type="button"
+            data-chapter-btn="2"
+            class="chapter-btn px-3 py-2 rounded-xl text-left text-xs font-medium border transition bg-white/5 border-white/10 text-white/75 hover:bg-white/10"
+          >
+            3. The Proposal
+          </button>
+          <button
+            type="button"
+            data-chapter-btn="3"
+            class="chapter-btn px-3 py-2 rounded-xl text-left text-xs font-medium border transition bg-white/5 border-white/10 text-white/75 hover:bg-white/10"
+          >
+            4. Warm Embrace
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Bubble Display Mode Toggle -->
+      <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10">
+        <span class="block text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">
+          Chat Bubble Display Mode
+        </span>
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/40 border border-white/10">
+          <button
+            id="mode-squiggle"
+            type="button"
+            class="py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-pink-500 text-white shadow transition"
+          >
+            Original Squiggle Art
+          </button>
+          <button
+            id="mode-text"
+            type="button"
+            class="py-1.5 px-2.5 rounded-lg text-xs font-medium text-white/70 hover:text-white transition"
+          >
+            Live Story Text
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Live Visual Sliders -->
+      <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 space-y-3">
+        <span class="block text-xs font-semibold uppercase tracking-wider text-white/60">
+          Lighting &amp; Disco Controls
+        </span>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="slider-disco-speed" class="text-white/80">Disco Ball Speed</label>
+            <span id="val-disco-speed" class="text-pink-300 font-mono">1.0x</span>
+          </div>
+          <input id="slider-disco-speed" type="range" min="0.2" max="3.0" step="0.1" value="1.0" class="w-full h-1.5 rounded-lg bg-white/15 cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="slider-disco-glow" class="text-white/80">Mirrorball Glow Intensity</label>
+            <span id="val-disco-glow" class="text-pink-300 font-mono">100%</span>
+          </div>
+          <input id="slider-disco-glow" type="range" min="0.3" max="1.8" step="0.1" value="1.0" class="w-full h-1.5 rounded-lg bg-white/15 cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <label for="slider-aura" class="text-white/80">Light-Leak &amp; Bokeh Aura</label>
+            <span id="val-aura" class="text-pink-300 font-mono">92%</span>
+          </div>
+          <input id="slider-aura" type="range" min="0" max="1" step="0.04" value="0.92" class="w-full h-1.5 rounded-lg bg-white/15 cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- 4. Personalize Couple & Send Live Message -->
+      <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-white/60">
+            Personalize Story
+          </span>
+          <button
+            id="btn-burst-hearts"
+            type="button"
+            class="text-[11px] font-medium px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/30 transition"
+          >
+            ♥ Burst Hearts
+          </button>
+        </div>
+
+        <div>
+          <label for="input-couple-names" class="block text-[11px] text-white/60 mb-1">Couple Names</label>
+          <input
+            id="input-couple-names"
+            type="text"
+            value="Leo & Maya"
+            maxlength="28"
+            class="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-xs text-white focus:outline-none focus:border-pink-400"
+          />
+        </div>
+
+        <form id="form-send-message" class="space-y-2 pt-1">
+          <label for="input-new-message" class="block text-[11px] text-white/60">
+            Send a Live Chat Bubble (auto-switches to Live Text Mode)
+          </label>
+          <div class="flex gap-1.5">
+            <input
+              id="input-new-message"
+              type="text"
+              placeholder="Write a sweet message..."
+              maxlength="72"
+              class="flex-1 px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-pink-400"
+            />
+            <button
+              type="submit"
+              class="px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-400 text-xs font-semibold text-white transition shrink-0"
+            >
+              Send ♥
+            </button>
+          </div>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- EXPORT / VIEW HTML CODE MODAL -->
+  <div
+    id="export-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="export-modal-title"
+  >
+    <div class="w-full max-w-3xl rounded-2xl bg-[#12121a] border border-white/15 shadow-2xl overflow-hidden flex flex-col max-h-[88dvh]">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-white/10 flex items-center justify-between gap-2">
+        <div>
+          <h2 id="export-modal-title" class="text-sm sm:text-base font-semibold text-white">
+            Standalone HTML Story Code
+          </h2>
+          <p class="text-xs text-white/55">
+            Includes your current couple names, custom messages, and lighting settings.
+          </p>
+        </div>
+        <button
+          id="btn-close-export"
+          type="button"
+          class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 flex items-center justify-center text-sm"
+          aria-label="Close modal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div class="p-4 flex-1 overflow-hidden flex flex-col gap-3">
+        <textarea
+          id="export-code-area"
+          readonly
+          class="w-full flex-1 min-h-[260px] sm:min-h-[340px] rounded-xl bg-black/60 border border-white/10 p-3 font-mono text-[11px] sm:text-xs text-emerald-300 focus:outline-none resize-none"
+        ></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="copy-feedback" class="text-xs text-pink-300 font-medium min-h-[1rem]"></span>
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-copy-code"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition"
+            >
+              Copy HTML
+            </button>
+            <button
+              id="btn-download-code"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-xs font-semibold text-white shadow transition"
+            >
+              Download .html
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // 4 Interactive Story Chapters
+      const STORY_CHAPTERS = [
+        {
+          id: 0,
+          shortLabel: "1. Disco Night",
+          heroScene: "dance",
+          topCaption: "Come dance with me under the lights...",
+          midCaption: "The music never stops...",
+          lowCaption: "Every beat feels like forever...",
+          beamSpeed: 1.0,
+          burstCount: 16,
+          promptHtml: 'Press <span class="underline decoration-white/80 decoration-2 underline-offset-4">Enter</span> to continue...'
+        },
+        {
+          id: 1,
+          shortLabel: "2. Sweet Messages",
+          heroScene: "dance",
+          topCaption: "You light up the entire room tonight!",
+          midCaption: "One glance and my heart skipped...",
+          lowCaption: "Stay right here beside me...",
+          beamSpeed: 1.75,
+          burstCount: 22,
+          promptHtml: 'Press <span class="underline decoration-pink-300 decoration-2 underline-offset-4">Enter</span> for the surprise...'
+        },
+        {
+          id: 2,
+          shortLabel: "3. The Proposal",
+          heroScene: "proposal",
+          topCaption: "From our very first dance together...",
+          midCaption: "Will you make every night ours?",
+          lowCaption: "A thousand times yes! ♥",
+          beamSpeed: 1.2,
+          burstCount: 30,
+          promptHtml: 'Press <span class="underline decoration-amber-300 decoration-2 underline-offset-4">Enter</span> to celebrate...'
+        },
+        {
+          id: 3,
+          shortLabel: "4. Warm Embrace",
+          heroScene: "hug",
+          topCaption: "Holding you close after midnight...",
+          midCaption: "Every song reminds me of us...",
+          lowCaption: "Here's to forever together...",
+          beamSpeed: 0.85,
+          burstCount: 26,
+          promptHtml: 'Press <span class="underline decoration-rose-300 decoration-2 underline-offset-4">Enter</span> to replay story...'
+        }
+      ];
+
+      // Application State
+      let currentChapter = 0;
+      let displayMode = "squiggle"; // "squiggle" | "text"
+      let userSpeedScale = 1.0;
+      let discoGlowScale = 1.0;
+      let autoPlayTimer = null;
+      let audioEnabled = false;
+      let audioCtx = null;
+
+      // DOM Elements
+      const stage = document.getElementById("story-stage");
+      const chapterLabel = document.getElementById("story-chapter-label");
+      const enterPrompt = document.getElementById("enter-prompt");
+      const dots = [0, 1, 2, 3].map((i) => document.getElementById(`state-dot-${i}`));
+      const chapterBtns = document.querySelectorAll(".chapter-btn");
+
+      // Hero SVG Overlays
+      const heroDance = document.getElementById("hero-scene-dance");
+      const heroProposal = document.getElementById("hero-scene-proposal");
+      const heroHug = document.getElementById("hero-scene-hug");
+
+      // Bubble Elements
+      const scribbleTop = document.getElementById("scribble-top");
+      const scribbleMidWrap = document.getElementById("scribble-mid-wrap");
+      const scribbleLowWrap = document.getElementById("scribble-low-wrap");
+
+      const captionTop = document.getElementById("caption-top");
+      const captionMidWrap = document.getElementById("caption-mid-wrap");
+      const captionMid = document.getElementById("caption-mid");
+      const captionLowWrap = document.getElementById("caption-low-wrap");
+      const captionLow = document.getElementById("caption-low");
+
+      // Studio Controls
+      const modeSquiggleBtn = document.getElementById("mode-squiggle");
+      const modeTextBtn = document.getElementById("mode-text");
+      const sliderSpeed = document.getElementById("slider-disco-speed");
+      const valSpeed = document.getElementById("val-disco-speed");
+      const sliderGlow = document.getElementById("slider-disco-glow");
+      const valGlow = document.getElementById("val-disco-glow");
+      const sliderAura = document.getElementById("slider-aura");
+      const valAura = document.getElementById("val-aura");
+      const inputCoupleNames = document.getElementById("input-couple-names");
+      const heroCoupleBadge = document.getElementById("hero-couple-badge");
+      const formSendMessage = document.getElementById("form-send-message");
+      const inputNewMessage = document.getElementById("input-new-message");
+      const btnBurstHearts = document.getElementById("btn-burst-hearts");
+      const btnAutoPlay = document.getElementById("btn-autoplay");
+      const autoplayDot = document.getElementById("autoplay-dot");
+      const autoplayLabel = document.getElementById("autoplay-label");
+      const btnAudio = document.getElementById("btn-audio");
+      const audioIcon = document.getElementById("audio-icon");
+      const audioLabel = document.getElementById("audio-label");
+      const btnToggleStudio = document.getElementById("btn-toggle-studio");
+      const studioPanel = document.getElementById("studio-panel");
+
+      // Export Modal Elements
+      const exportModal = document.getElementById("export-modal");
+      const btnOpenExport = document.getElementById("btn-open-export");
+      const btnCloseExport = document.getElementById("btn-close-export");
+      const exportCodeArea = document.getElementById("export-code-area");
+      const btnCopyCode = document.getElementById("btn-copy-code");
+      const btnDownloadCode = document.getElementById("btn-download-code");
+      const copyFeedback = document.getElementById("copy-feedback");
+
+      // Web Audio Gentle Romantic Chime & Synth
+      function playHeartChime(chapterIdx) {
+        if (!audioEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+
+          const chords = [
+            [523.25, 659.25, 783.99], // C major
+            [587.33, 739.99, 880.0],  // D major
+            [659.25, 830.61, 987.77], // E major
+            [523.25, 659.25, 987.77]  // Cmaj7
+          ];
+          const notes = chords[chapterIdx % chords.length];
+          const now = audioCtx.currentTime;
+
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.045, now + idx * 0.06 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.06 + 0.65);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.06);
+            osc.stop(now + idx * 0.06 + 0.7);
+          });
+        } catch (err) {
+          console.warn("Web Audio playback skipped:", err);
+        }
+      }
+
+      // Canvas setup for rotating disco ball & colorful light beams
+      const canvas = document.getElementById("disco-canvas");
+      const ctx = canvas ? canvas.getContext("2d") : null;
+      let sparkles = [];
+      let animTime = 0;
+
+      function resizeCanvas() {
+        if (!canvas || !ctx) return;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        const palette = ["#ff77e9", "#7cf7ff", "#ffe66d", "#a78bfa", "#ff6b8b", "#4ade80"];
+        sparkles = Array.from({ length: 28 }, (_, i) => ({
+          x: Math.random() * w,
+          y: Math.random() * (h * 0.68),
+          r: 1.5 + (i % 3) * 1.1,
+          speedY: 0.25 + Math.random() * 0.55,
+          phase: Math.random() * Math.PI * 2,
+          color: palette[i % palette.length]
+        }));
+      }
+
+      function drawDiscoScene(dt) {
+        if (!canvas || !ctx) return;
+        const rect = canvas.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        if (w <= 0 || h <= 0) return;
+
+        const chapterSpeed = STORY_CHAPTERS[currentChapter].beamSpeed;
+        animTime += dt * chapterSpeed * userSpeedScale;
+
+        // Clear dark party backdrop
+        ctx.fillStyle = "#050508";
+        ctx.fillRect(0, 0, w, h);
+
+        const ballX = w * 0.52;
+        const ballY = h * 0.20;
+        const ballRadius = Math.min(w, h) * 0.135;
+
+        // Ambient radial glow behind disco ball
+        const glowAlpha = Math.min(0.85, 0.45 * discoGlowScale);
+        const glowGrad = ctx.createRadialGradient(ballX, ballY, ballRadius * 0.2, ballX, ballY + h * 0.14, w * 0.64);
+        glowGrad.addColorStop(0, `rgba(255, 220, 250, ${glowAlpha})`);
+        glowGrad.addColorStop(0.28, `rgba(192, 132, 252, ${glowAlpha * 0.65})`);
+        glowGrad.addColorStop(0.58, `rgba(56, 189, 248, ${glowAlpha * 0.38})`);
+        glowGrad.addColorStop(1, "rgba(5, 5, 8, 0)");
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Rotating colorful light rays / beams radiating from disco ball
+        ctx.save();
+        ctx.translate(ballX, ballY);
+        const rayAlpha = Math.min(0.45, 0.22 * discoGlowScale);
+        const rayColors = [
+          `rgba(244, 114, 182, ${rayAlpha})`,
+          `rgba(250, 204, 21, ${rayAlpha * 0.9})`,
+          `rgba(56, 189, 248, ${rayAlpha})`,
+          `rgba(168, 85, 247, ${rayAlpha * 0.9})`,
+          `rgba(52, 211, 153, ${rayAlpha * 0.85})`
+        ];
+        const numRays = 12;
+        for (let i = 0; i < numRays; i++) {
+          const angle = animTime * 0.55 + (i * Math.PI * 2) / numRays;
+          ctx.save();
+          ctx.rotate(angle);
+          const rayGrad = ctx.createLinearGradient(0, 0, 0, h * 0.88);
+          rayGrad.addColorStop(0, rayColors[i % rayColors.length]);
+          rayGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = rayGrad;
+          ctx.beginPath();
+          ctx.moveTo(-4, 0);
+          ctx.lineTo(4, 0);
+          ctx.lineTo(w * 0.19, h * 0.88);
+          ctx.lineTo(-w * 0.19, h * 0.88);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // String holding disco ball
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(ballX, 0);
+        ctx.lineTo(ballX, ballY - ballRadius);
+        ctx.stroke();
+
+        // Draw Disco Ball mirror tiles
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, ballRadius, 0, Math.PI * 2);
+        ctx.clip();
+
+        const rows = 9;
+        const cols = 12;
+        const tileW = (ballRadius * 2.1) / cols;
+        const tileH = (ballRadius * 2) / rows;
+        const shift = ((animTime * 28) % tileW + tileW) % tileW;
+        const tilePalette = [
+          "#ff9ff3", "#feca57", "#48dbfb", "#ff6b6b",
+          "#ffffff", "#c8d6e5", "#1dd1a1", "#f368e0"
+        ];
+
+        for (let r = 0; r < rows; r++) {
+          const y = ballY - ballRadius + r * tileH;
+          for (let c = -1; c <= cols + 1; c++) {
+            const x = ballX - ballRadius + c * tileW - shift;
+            const colorIdx = Math.abs((r * 3 + c * 5 + Math.floor(animTime * 2))) % tilePalette.length;
+            const shimmer = Math.min(1, (0.68 + 0.32 * Math.sin(animTime * 4 + r + c)) * Math.max(0.75, discoGlowScale));
+            ctx.fillStyle = tilePalette[colorIdx];
+            ctx.globalAlpha = shimmer;
+            ctx.fillRect(x + 0.8, y + 0.8, Math.max(1, tileW - 1.6), Math.max(1, tileH - 1.6));
+          }
+        }
+
+        // Sphere shading overlay
+        ctx.globalAlpha = 1;
+        const sphereShade = ctx.createRadialGradient(
+          ballX - ballRadius * 0.35,
+          ballY - ballRadius * 0.35,
+          ballRadius * 0.1,
+          ballX,
+          ballY,
+          ballRadius
+        );
+        sphereShade.addColorStop(0, "rgba(255, 255, 255, 0.38)");
+        sphereShade.addColorStop(0.65, "rgba(15, 23, 42, 0.12)");
+        sphereShade.addColorStop(1, "rgba(0, 0, 0, 0.65)");
+        ctx.fillStyle = sphereShade;
+        ctx.fillRect(ballX - ballRadius, ballY - ballRadius, ballRadius * 2, ballRadius * 2);
+        ctx.restore();
+
+        // Sparkle motes
+        for (const s of sparkles) {
+          s.y -= s.speedY * (0.5 + chapterSpeed * userSpeedScale * 0.4);
+          if (s.y < 8) {
+            s.y = h * 0.65;
+            s.x = Math.random() * w;
+          }
+          const alpha = Math.min(1, (0.35 + 0.65 * Math.abs(Math.sin(animTime * 2.5 + s.phase))) * discoGlowScale);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Animation loop
+      let lastTimestamp = performance.now();
+      function loop(now) {
+        try {
+          const dt = Math.min(0.05, (now - lastTimestamp) / 1000);
+          lastTimestamp = now;
+          drawDiscoScene(dt);
+        } catch (err) {
+          console.error("Canvas render error:", err);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      // Celebratory floating heart burst
+      function burstHearts(originX, originY, count) {
+        const heartColors = ["#ff4d94", "#ff85b8", "#ff2e63", "#f472b6", "#fb7185"];
+        const stageRect = stage.getBoundingClientRect();
+        const cx = typeof originX === "number" ? originX : stageRect.left + stageRect.width * 0.5;
+        const cy = typeof originY === "number" ? originY : stageRect.top + stageRect.height * 0.42;
+
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement("div");
+          el.className = "burst-heart";
+
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const dist = 55 + Math.random() * 115;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist - 45;
+          const rot = (Math.random() - 0.5) * 45;
+          const size = 18 + Math.random() * 16;
+          const color = heartColors[i % heartColors.length];
+
+          el.style.left = `${cx}px`;
+          el.style.top = `${cy}px`;
+          el.style.width = `${size}px`;
+          el.style.height = `${size}px`;
+          el.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+          el.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+          el.style.setProperty("--rot", `${rot.toFixed(1)}deg`);
+
+          el.innerHTML = `
+            <svg viewBox="0 0 32 32" class="w-full h-full">
+              <path
+                d="M16 28.5 C16 28.5 4 20 4 11.2 C4 7 7.4 4 11.2 4 C13.6 4 15.3 5.2 16 6.7 C16.7 5.2 18.4 4 20.8 4 C24.6 4 28 7 28 11.2 C28 20 16 28.5 16 28.5 Z"
+                fill="${color}"
+              />
+            </svg>
+          `;
+
+          document.body.appendChild(el);
+          el.addEventListener("animationend", () => el.remove(), { once: true });
+        }
+      }
+
+      function retriggerScribbles() {
+        const paths = document.querySelectorAll(".scribble-path");
+        paths.forEach((p) => {
+          p.classList.remove("scribble-animate");
+          void p.getBoundingClientRect();
+          p.classList.add("scribble-animate");
+        });
+      }
+
+      function setBubbleMode(mode) {
+        displayMode = mode === "text" ? "text" : "squiggle";
+        const isText = displayMode === "text";
+
+        scribbleTop.classList.toggle("hidden", isText);
+        captionTop.classList.toggle("hidden", !isText);
+
+        scribbleMidWrap.classList.toggle("hidden", isText);
+        captionMidWrap.classList.toggle("hidden", !isText);
+        captionMidWrap.classList.toggle("flex", isText);
+
+        scribbleLowWrap.classList.toggle("hidden", isText);
+        captionLowWrap.classList.toggle("hidden", !isText);
+        captionLowWrap.classList.toggle("flex", isText);
+
+        if (isText) {
+          modeTextBtn.className = "py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-pink-500 text-white shadow transition";
+          modeSquiggleBtn.className = "py-1.5 px-2.5 rounded-lg text-xs font-medium text-white/70 hover:text-white transition";
+        } else {
+          modeSquiggleBtn.className = "py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-pink-500 text-white shadow transition";
+          modeTextBtn.className = "py-1.5 px-2.5 rounded-lg text-xs font-medium text-white/70 hover:text-white transition";
+          retriggerScribbles();
+        }
+      }
+
+      function applyChapter(nextIndex, originX, originY, silent) {
+        try {
+          currentChapter = ((nextIndex % STORY_CHAPTERS.length) + STORY_CHAPTERS.length) % STORY_CHAPTERS.length;
+          const chapter = STORY_CHAPTERS[currentChapter];
+
+          chapterLabel.textContent = chapter.shortLabel;
+          captionTop.textContent = chapter.topCaption;
+          captionMid.textContent = chapter.midCaption;
+          captionLow.textContent = chapter.lowCaption;
+          enterPrompt.innerHTML = chapter.promptHtml;
+
+          // Switch central hero illustration smoothly
+          heroDance.style.opacity = chapter.heroScene === "dance" ? "1" : "0";
+          heroProposal.style.opacity = chapter.heroScene === "proposal" ? "1" : "0";
+          heroHug.style.opacity = chapter.heroScene === "hug" ? "1" : "0";
+
+          // Update progress bars
+          dots.forEach((dot, idx) => {
+            if (!dot) return;
+            dot.className = idx === currentChapter
+              ? "h-1.5 flex-1 rounded-full bg-pink-400 transition-all duration-300"
+              : "h-1.5 flex-1 rounded-full bg-white/20 transition-all duration-300";
+          });
+
+          // Update studio chapter buttons
+          chapterBtns.forEach((btn) => {
+            const idx = Number(btn.getAttribute("data-chapter-btn"));
+            if (idx === currentChapter) {
+              btn.className = "chapter-btn px-3 py-2 rounded-xl text-left text-xs font-semibold border transition bg-pink-500/20 border-pink-400/60 text-white";
+            } else {
+              btn.className = "chapter-btn px-3 py-2 rounded-xl text-left text-xs font-medium border transition bg-white/5 border-white/10 text-white/75 hover:bg-white/10";
+            }
+          });
+
+          if (displayMode === "squiggle") {
+            retriggerScribbles();
+          }
+
+          if (!silent) {
+            burstHearts(originX, originY, chapter.burstCount);
+            playHeartChime(currentChapter);
+          }
+        } catch (err) {
+          console.error("Error applying story chapter:", err);
+        }
+      }
+
+      // Keyboard navigation (Enter, Right/Left Arrows)
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+          return;
+        }
+        if (e.key === "Enter" || e.key === "ArrowRight") {
+          e.preventDefault();
+          const rect = stage.getBoundingClientRect();
+          applyChapter(currentChapter + 1, rect.left + rect.width * 0.5, rect.top + rect.height * 0.42, false);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          const rect = stage.getBoundingClientRect();
+          applyChapter(currentChapter - 1, rect.left + rect.width * 0.5, rect.top + rect.height * 0.42, false);
+        }
+      });
+
+      // Stage Click Listener
+      stage.addEventListener("click", (e) => {
+        const jumpBtn = e.target.closest("[data-scene-jump]");
+        if (jumpBtn) {
+          e.stopPropagation();
+          const targetIdx = Number(jumpBtn.getAttribute("data-scene-jump")) || 0;
+          applyChapter(targetIdx, e.clientX, e.clientY, false);
+          return;
+        }
+        applyChapter(currentChapter + 1, e.clientX, e.clientY, false);
+      });
+
+      // Studio Chapter Buttons
+      chapterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-chapter-btn")) || 0;
+          const rect = stage.getBoundingClientRect();
+          applyChapter(idx, rect.left + rect.width * 0.5, rect.top + rect.height * 0.42, false);
+        });
+      });
+
+      // Mode Toggles
+      modeSquiggleBtn.addEventListener("click", () => setBubbleMode("squiggle"));
+      modeTextBtn.addEventListener("click", () => setBubbleMode("text"));
+
+      // Sliders
+      sliderSpeed.addEventListener("input", () => {
+        userSpeedScale = parseFloat(sliderSpeed.value) || 1.0;
+        valSpeed.textContent = `${userSpeedScale.toFixed(1)}x`;
+      });
+
+      sliderGlow.addEventListener("input", () => {
+        discoGlowScale = parseFloat(sliderGlow.value) || 1.0;
+        valGlow.textContent = `${Math.round(discoGlowScale * 100)}%`;
+      });
+
+      sliderAura.addEventListener("input", () => {
+        const auraVal = parseFloat(sliderAura.value);
+        document.documentElement.style.setProperty("--aura-opacity", String(auraVal));
+        valAura.textContent = `${Math.round(auraVal * 100)}%`;
+      });
+
+      // Couple Names Input
+      inputCoupleNames.addEventListener("input", () => {
+        const clean = inputCoupleNames.value.trim() || "Leo & Maya";
+        heroCoupleBadge.textContent = clean;
+      });
+
+      // Send Live Message into Bubble Stack
+      formSendMessage.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const msg = inputNewMessage.value.trim();
+        if (!msg) return;
+
+        // Shift messages upward like a real chat feed
+        STORY_CHAPTERS[currentChapter].topCaption = captionMid.textContent;
+        STORY_CHAPTERS[currentChapter].midCaption = captionLow.textContent;
+        STORY_CHAPTERS[currentChapter].lowCaption = msg;
+
+        captionTop.textContent = STORY_CHAPTERS[currentChapter].topCaption;
+        captionMid.textContent = STORY_CHAPTERS[currentChapter].midCaption;
+        captionLow.textContent = msg;
+
+        setBubbleMode("text");
+        inputNewMessage.value = "";
+
+        const rect = stage.getBoundingClientRect();
+        burstHearts(rect.left + rect.width * 0.5, rect.top + rect.height * 0.72, 18);
+        playHeartChime(currentChapter);
+      });
+
+      // Burst Hearts Button
+      btnBurstHearts.addEventListener("click", () => {
+        const rect = stage.getBoundingClientRect();
+        burstHearts(rect.left + rect.width * 0.5, rect.top + rect.height * 0.45, 24);
+        playHeartChime(currentChapter);
+      });
+
+      // Auto-Play Toggle
+      btnAutoPlay.addEventListener("click", () => {
+        if (autoPlayTimer) {
+          clearInterval(autoPlayTimer);
+          autoPlayTimer = null;
+          autoplayDot.className = "w-2 h-2 rounded-full bg-white/40";
+          autoplayLabel.textContent = "Auto-Play";
+        } else {
+          autoplayDot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping";
+          autoplayLabel.textContent = "Playing";
+          autoPlayTimer = setInterval(() => {
+            const rect = stage.getBoundingClientRect();
+            applyChapter(currentChapter + 1, rect.left + rect.width * 0.5, rect.top + rect.height * 0.42, false);
+          }, 3600);
+        }
+      });
+
+      // Audio Synth Toggle
+      btnAudio.addEventListener("click", () => {
+        audioEnabled = !audioEnabled;
+        if (audioEnabled) {
+          audioIcon.textContent = "🔊";
+          audioLabel.textContent = "Sound On";
+          playHeartChime(currentChapter);
+        } else {
+          audioIcon.textContent = "🔇";
+          audioLabel.textContent = "Sound Off";
+        }
+      });
+
+      // Mobile Controls Drawer Toggle
+      btnToggleStudio.addEventListener("click", () => {
+        const isHidden = studioPanel.classList.contains("hidden");
+        studioPanel.classList.toggle("hidden", !isHidden);
+        btnToggleStudio.setAttribute("aria-expanded", String(isHidden));
+      });
+
+      // Export Modal Logic
+      function buildExportHtml() {
+        const clonedDoc = document.documentElement.cloneNode(true);
+        // Remove modal open state if active
+        const modalEl = clonedDoc.querySelector("#export-modal");
+        if (modalEl) {
+          modalEl.classList.add("hidden");
+          modalEl.classList.remove("flex");
+        }
+        return "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
+      }
+
+      btnOpenExport.addEventListener("click", () => {
+        exportCodeArea.value = buildExportHtml();
+        copyFeedback.textContent = "";
+        exportModal.classList.remove("hidden");
+        exportModal.classList.add("flex");
+      });
+
+      btnCloseExport.addEventListener("click", () => {
+        exportModal.classList.add("hidden");
+        exportModal.classList.remove("flex");
+      });
+
+      exportModal.addEventListener("click", (e) => {
+        if (e.target === exportModal) {
+          exportModal.classList.add("hidden");
+          exportModal.classList.remove("flex");
+        }
+      });
+
+      btnCopyCode.addEventListener("click", () => {
+        try {
+          exportCodeArea.select();
+          exportCodeArea.setSelectionRange(0, 999999);
+          document.execCommand("copy");
+          copyFeedback.textContent = "Copied standalone HTML code to clipboard!";
+        } catch (err) {
+          copyFeedback.textContent = "Select all text in the box above and press Ctrl+C / Cmd+C.";
+        }
+      });
+
+      btnDownloadCode.addEventListener("click", () => {
+        try {
+          const blob = new Blob([exportCodeArea.value], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "disco-couple-story.html";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          copyFeedback.textContent = "Downloaded disco-couple-story.html!";
+        } catch (err) {
+          console.error("Download failed:", err);
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      window.addEventListener("load", () => {
+        resizeCanvas();
+        applyChapter(0, 0, 0, true);
+        retriggerScribbles();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
